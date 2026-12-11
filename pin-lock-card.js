@@ -10,7 +10,7 @@ if (!html || !css) {
   throw new Error("pin-lock-card: Lit html/css not found in the frontend environment");
 }
 
-const CARD_VERSION = "1.1.3";
+const CARD_VERSION = "1.2.0";
 
 // Helpers
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
@@ -330,20 +330,20 @@ class PinLockCardEditor extends HTMLElement {
         <div class="editor">
           <div class="row">
             <label> ${t('editor.title_label')}<br/>
-              <input id="title" type="text" value="${cfg.title ?? t('card.title_default')}"/>
+              <input id="title" type="text"/>
             </label>
           </div>
           <div class="row two">
             <label> ${t('editor.codes_label')}<br/>
-              <input id="codes" type="text" value="${codesStr}"/>
+              <input id="codes" type="text"/>
             </label>
             <label> ${t('editor.relock_label')}<br/>
-              <input id="relock" type="number" min="0" value="${String(cfg.relock_seconds ?? 60)}"/>
+              <input id="relock" type="number" min="0"/>
             </label>
           </div>
           <div class="row">
             <label> ${t('editor.code_entity_label')}<br/>
-              <input id="code_entity" type="text" list="code-entity-list" placeholder="input_number.pin_code" value="${codeEntityStr}"/>
+              <input id="code_entity" type="text" list="code-entity-list" placeholder="input_number.pin_code"/>
               <datalist id="code-entity-list"></datalist>
             </label>
           </div>
@@ -354,12 +354,12 @@ class PinLockCardEditor extends HTMLElement {
           </div>
           <div class="row">
             <label> ${t('editor.max_width_label')}<br/>
-              <input id="maxw" type="text" placeholder="360" value="${maxwInput}"/>
+              <input id="maxw" type="text" placeholder="360"/>
             </label>
           </div>
           <div class="row">
             <label> ${t('editor.hint_label')}<br/>
-              <input id="hint" type="text" value="${cfg.hint ?? ''}"/>
+              <input id="hint" type="text"/>
             </label>
           </div>
           <h3>${t('editor.section_card_behind')}</h3>
@@ -367,6 +367,13 @@ class PinLockCardEditor extends HTMLElement {
           <div id="child-container"></div>
         </div>
       `;
+
+      this.shadowRoot.getElementById('title').value = cfg.title ?? t('card.title_default');
+      this.shadowRoot.getElementById('codes').value = codesStr;
+      this.shadowRoot.getElementById('relock').value = String(cfg.relock_seconds ?? 60);
+      this.shadowRoot.getElementById('code_entity').value = codeEntityStr;
+      this.shadowRoot.getElementById('maxw').value = maxwInput;
+      this.shadowRoot.getElementById('hint').value = cfg.hint ?? '';
 
       // Wire up events safely (guards)
       const add = (id, type, fn) => {
@@ -384,6 +391,12 @@ class PinLockCardEditor extends HTMLElement {
       const updateCodeEntity = (val) => {
         const trimmed = String(val ?? '').trim();
         const next = { ...this._config };
+        // A new GUI card starts with the example PIN. Require explicit re-entry to keep it.
+        if (trimmed && !next.code_entity && Array.isArray(next.codes)
+            && next.codes.length === 1 && String(next.codes[0]) === '1234') {
+          next.codes = [];
+          this.shadowRoot.getElementById('codes').value = '';
+        }
         if (trimmed) next.code_entity = trimmed;
         else delete next.code_entity;
         this._config = next;

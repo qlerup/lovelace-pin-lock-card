@@ -61,7 +61,7 @@ Starting from **v1.0.5**, the card automatically detects your Home Assistant lan
 ### 🪣 Manual (CDN)
 Add a Lovelace **resource** (Settings → Dashboards → Resources → Add):
 ```yaml
-url: https://cdn.jsdelivr.net/gh/qlerup/lovelace-pin-lock-card@v1.1.3/pin-lock-card.js
+url: https://cdn.jsdelivr.net/gh/qlerup/lovelace-pin-lock-card@v1.2.0/pin-lock-card.js
 type: module
 ```
 
@@ -106,6 +106,8 @@ Set up the card without touching YAML using the built-in Lovelace GUI editor.
 
 
 > [!TIP]  
+Selecting a PIN entity in the editor clears the standalone example PIN `1234`. Enter it again in Codes if you deliberately want to accept both. For PINs with leading zeroes, use an `input_text` helper.
+
 > In the GUI editor you can enter multiple codes as a comma-separated list, e.g. `1234, 0000, 9999`.
 
 

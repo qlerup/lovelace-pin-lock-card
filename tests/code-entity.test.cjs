@@ -141,3 +141,41 @@ test('editor preserves code_entity without injecting default codes', () => {
   assert.equal(editor._config.code_entity, 'input_number.door_pin');
   assert.equal(editor._config.codes, undefined);
 });
+
+test('editor handles entity selection from a new card and preserves deliberate static codes', () => {
+  const editor = new Editor();
+  const fields = new Map();
+  editor.shadowRoot = {
+    getElementById(id) {
+      if (!fields.has(id)) fields.set(id, new EventTarget());
+      return fields.get(id);
+    },
+  };
+  editor._mountChildEditor = () => {};
+  const field = (id) => editor.shadowRoot.getElementById(id);
+  const edit = (id, value) => {
+    field(id).value = value;
+    field(id).dispatchEvent(new Event('input'));
+    field(id).dispatchEvent(new Event('change'));
+  };
+  editor.setConfig(Card.getStubConfig({}));
+  assert.equal(field('codes').value, '1234');
+  edit('code_entity', 'input_text.pin');
+  assert.equal(field('codes').value, '');
+  const card = new Card();
+  card._tickStart = () => {};
+  card._ensureChild = () => {};
+  card.setConfig(editor._config);
+  card.hass = { states: { 'input_text.pin': { state: '0042' } } };
+  assert.deepEqual(Array.from(card._getValidCodes()), ['0042']);
+  edit('codes', '1234');
+  edit('code_entity', 'input_text.other_pin');
+  assert.deepEqual(Array.from(editor._config.codes), ['1234']);
+  editor.setConfig({ codes: ['9999'] });
+  edit('code_entity', 'input_text.pin');
+  assert.deepEqual(Array.from(editor._config.codes), ['9999']);
+  const quoted = 'input_text."quoted"';
+  editor.setConfig({ code_entity: quoted });
+  assert.equal(field('code_entity').value, quoted);
+  assert.ok(!editor.shadowRoot.innerHTML.includes(quoted));
+});
